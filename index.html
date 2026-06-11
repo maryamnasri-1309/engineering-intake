@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engineering Persistence — Student Intake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1f2a44; --paper:#f6f4ef; --surface:#ffffff; --line:#dcd7cc;
+    --muted:#6b6457; --t-green:#4f8a3a; --t-green2:#6aa03f; --t-amber:#c98a14;
+    --t-orange:#cc5b2e; --t-red:#b03636;
+    --serif:"Spectral",Georgia,serif; --sans:"Inter",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:32px 24px 80px}
+  header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}
+  h1{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.1;margin:6px 0 4px}
+  .sub{color:var(--muted);font-size:14px;max-width:60ch}
+  .grid{display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:start}
+  @media(max-width:840px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px}
+  .field{margin-bottom:16px}
+  label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+  input,select{width:100%;font-family:var(--sans);font-size:15px;color:var(--ink);
+    padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  input:focus,select:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .id-row{display:flex;gap:8px}
+  .id-row input{flex:1}
+  button{font-family:var(--sans);font-weight:500;font-size:14px;cursor:pointer;
+    border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:10px 16px}
+  button.ghost{background:#fff;color:var(--ink)}
+  button:hover{opacity:.9}
+  button:active{transform:translateY(1px)}
+  .score-card{position:sticky;top:24px}
+  .score-num{font-family:var(--serif);font-size:64px;font-weight:600;line-height:1}
+  .score-of{font-size:18px;color:var(--muted)}
+  .tier-pill{display:inline-block;font-size:13px;font-weight:600;padding:4px 12px;border-radius:20px;margin-top:6px}
+  .gauge{height:12px;border-radius:6px;background:#eee;margin:18px 0 6px;position:relative;overflow:hidden}
+  .gauge-fill{height:100%;border-radius:6px;width:0;transition:width .35s ease,background .35s ease}
+  .gauge-ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+  .note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.45}
+  .actions{display:flex;gap:8px;margin-top:18px}
+  .actions button{flex:1}
+  table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:600;color:var(--muted);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+  .table-card{margin-top:28px}
+  .table-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  h2{font-family:var(--serif);font-weight:600;font-size:20px;margin:0}
+  .empty{color:var(--muted);font-size:14px;padding:18px 0}
+  .mini{font-size:12px;padding:6px 12px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  @media(prefers-reduced-motion:reduce){.gauge-fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">First-year engineering · persistence model</div>
+    <h1>Student intake</h1>
+    <p class="sub">Enter one student's survey responses. The persistence score updates live; add entries to the list and export a CSV that drops straight into the model workbook.</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="field">
+        <label for="sid">Student ID (5-digit, no names)</label>
+        <div class="id-row">
+          <input id="sid" inputmode="numeric" maxlength="5" placeholder="e.g. 48217">
+          <button type="button" class="ghost" onclick="genId()">Generate</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="age">Age</label>
+          <input id="age" type="number" min="15" max="70" value="18">
+        </div>
+        <div class="field">
+          <label for="gpa">Final high school GPA (0–4.0)</label>
+          <input id="gpa" type="number" min="0" max="4" step="0.01" value="3.50">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="race">Race</label>
+          <select id="race">
+            <option>White</option><option>Black or African American</option>
+            <option>Hispanic or Latino</option><option>Asian</option>
+            <option>American Indian or Alaska Native</option><option>Two or more races</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gender">Gender</label>
+          <select id="gender"><option>Male</option><option>Female</option><option>Nonbinary or other</option></select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="res">Residence</label>
+          <select id="res"><option>Dorm resident</option><option>Commuter</option></select>
+        </div>
+        <div class="field">
+          <label for="hs">High school type</label>
+          <select id="hs"><option>Public</option><option>Private</option><option>Catholic</option><option>Boarding</option><option>Other</option></select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="math">First-semester math course</label>
+          <select id="math"><option>Algebra</option><option>Pre-calculus</option><option selected>Calculus I</option><option>Calculus II</option><option>Mathematics</option></select>
+        </div>
+        <div class="field">
+          <label for="phys">First-semester physics</label>
+          <select id="phys"><option>Registered</option><option>Not registered</option></select>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" onclick="addEntry()">Add to list</button>
+        <button type="button" class="ghost" onclick="resetForm()">Clear form</button>
+      </div>
+    </div>
+
+    <div class="card score-card">
+      <div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500">Persistence score</div>
+      <div><span class="score-num" id="snum">—</span><span class="score-of"> / 100</span></div>
+      <div id="pill" class="tier-pill" style="background:#eee;color:var(--muted)">Enter data</div>
+      <div class="gauge"><div class="gauge-fill" id="gfill"></div></div>
+      <div class="gauge-ticks"><span>0</span><span>40</span><span>55</span><span>70</span><span>85</span><span>100</span></div>
+      <p class="note">A lower score means more institutional support is warranted — not lower ability. Coefficients mirror the model workbook; race and gender start neutral until calibrated from real outcomes.</p>
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-head">
+      <h2>Entries <span id="count" style="font-family:var(--sans);font-size:14px;color:var(--muted);font-weight:400"></span></h2>
+      <div>
+        <button type="button" class="ghost mini" onclick="clearAll()">Clear all</button>
+        <button type="button" class="mini" onclick="downloadCSV()">Download CSV</button>
+      </div>
+    </div>
+    <div id="tableWrap"><p class="empty">No entries yet. Fill the form and choose “Add to list.”</p></div>
+  </div>
+</div>
+
+<script>
+const COEF = {
+  math:{"Algebra":5,"Pre-calculus":12,"Calculus I":20,"Calculus II":25,"Mathematics":10},
+  phys:{"Registered":12,"Not registered":0},
+  res:{"Dorm resident":8,"Commuter":3},
+  hs:{"Boarding":6,"Private":5,"Catholic":5,"Public":4,"Other":3},
+  race:4, gender:3
+};
+const BANDS=[
+  {min:85,name:"Very strong",col:"#4f8a3a"},
+  {min:70,name:"Strong",col:"#6aa03f"},
+  {min:55,name:"Developing",col:"#c98a14"},
+  {min:40,name:"At-risk",col:"#cc5b2e"},
+  {min:0, name:"High support need",col:"#b03636"}
+];
+const COLS=["Student ID","Age","Race","Gender","Residence","High school type","HS GPA","Math course","Physics 1st sem","Persistence score","Tier"];
+let entries=[];
+
+const $=id=>document.getElementById(id);
+function ageBand(a){a=+a; if(a>=26)return 1; if(a>=23)return 2; if(a>=20)return 4; return 6;}
+function read(){
+  return {sid:$("sid").value.trim(),age:+$("age").value,race:$("race").value,gender:$("gender").value,
+    res:$("res").value,hs:$("hs").value,gpa:+$("gpa").value,math:$("math").value,phys:$("phys").value};
+}
+function compute(d){
+  let s=(Math.min(Math.max(d.gpa,0),4)/4*32)+COEF.math[d.math]+COEF.phys[d.phys]
+    +COEF.res[d.res]+COEF.hs[d.hs]+ageBand(d.age)+COEF.race+COEF.gender;
+  return Math.round(s);
+}
+function tierFor(s){return BANDS.find(b=>s>=b.min);}
+function live(){
+  const d=read(); if(!d.gpa&&d.gpa!==0){return;}
+  const s=compute(d), t=tierFor(s);
+  $("snum").textContent=s;
+  $("gfill").style.width=s+"%"; $("gfill").style.background=t.col;
+  const p=$("pill"); p.textContent=t.name; p.style.background=t.col; p.style.color="#fff";
+}
+function genId(){$("sid").value=String(Math.floor(10000+Math.random()*90000)); live();}
+function resetForm(){$("sid").value="";$("age").value=18;$("gpa").value="3.50";
+  ["race","gender","res","hs","math","phys"].forEach(i=>$(i).selectedIndex=0);$("math").value="Calculus I";live();}
+function addEntry(){
+  const d=read();
+  if(!/^\d{5}$/.test(d.sid)){alert("Enter a 5-digit Student ID (or use Generate).");return;}
+  if(d.gpa<0||d.gpa>4||isNaN(d.gpa)){alert("GPA must be between 0 and 4.0.");return;}
+  const s=compute(d), t=tierFor(s);
+  entries.push([d.sid,d.age,d.race,d.gender,d.res,d.hs,d.gpa.toFixed(2),d.math,d.phys,s,t.name]);
+  render(); genId();
+}
+function render(){
+  $("count").textContent=entries.length?`· ${entries.length} student${entries.length>1?"s":""}`:"";
+  if(!entries.length){$("tableWrap").innerHTML='<p class="empty">No entries yet. Fill the form and choose “Add to list.”</p>';return;}
+  let h='<table><thead><tr>'+["ID","Age","GPA","Math","Physics","Score","Tier"].map(c=>`<th>${c}</th>`).join("")+'</tr></thead><tbody>';
+  entries.forEach(r=>{const c=tierFor(r[9]).col;
+    h+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td>`
+      +`<td><strong>${r[9]}</strong></td><td><span class="dot" style="background:${c}"></span>${r[10]}</td></tr>`;});
+  h+='</tbody></table>';
+  $("tableWrap").innerHTML=h;
+}
+function clearAll(){if(entries.length&&confirm("Remove all entries? Export first if you need them.")){entries=[];render();}}
+function downloadCSV(){
+  if(!entries.length){alert("No entries to export yet.");return;}
+  const esc=v=>/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v;
+  const csv=[COLS.join(",")].concat(entries.map(r=>r.map(esc).join(","))).join("\n");
+  const blob=new Blob([csv],{type:"text/csv"}), url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url;
+  a.download="student_intake_"+new Date().toISOString().slice(0,10)+".csv";
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+["sid","age","gpa","race","gender","res","hs","math","phys"].forEach(i=>{
+  $(i).addEventListener("input",live); $(i).addEventListener("change",live);});
+live();
+</script>
+</body>
+</html>
